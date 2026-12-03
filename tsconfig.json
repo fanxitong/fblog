@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["vite/client", "node", "element-plus/global"],
+    "paths": {
+      "@/*": ["./webui/*"]
+    }
+  },
+  "include": [
+    "webui/src/**/*.ts",
+    "webui/src/types/**/*.d.ts",
+    "webui/pages/**/*.ts",
+    "webui/pages/**/*.vue",
+    "vite.config.ts"
+  ]
+}

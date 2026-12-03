@@ -1,0 +1,2 @@
+builder/**/*.js text eol=lf
+scripts/**/*.js text eol=lf

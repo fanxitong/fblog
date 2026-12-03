@@ -1,0 +1,22 @@
+services:
+  fblog:
+    # 镜像来源可由环境变量覆盖，服务器默认使用本地构建镜像。
+    image: ${FBLOG_IMAGE:-fblog:local}
+    env_file: ${FBLOG_ENV_FILE:-/etc/fblog.env}
+    ports:
+      - "127.0.0.1:5150:5150"
+    volumes:
+      # 命名卷让一次性任务容器与正式服务共享预渲染结果。
+      - public-build:/app/public/build
+      - ./storage/app:/app/storage/app
+      - ./contents:/app/contents
+      - ./config/production.yaml:/app/config/production.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+volumes:
+  public-build:

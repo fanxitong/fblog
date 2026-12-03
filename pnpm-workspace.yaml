@@ -1,0 +1,3 @@
+# Element Plus 内部依赖需要提升，避免 pnpm 严格隔离下找不到 dayjs。
+shamefullyHoist: true
+nodeLinker: hoisted

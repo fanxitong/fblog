@@ -1,0 +1,54 @@
+# fblog 测试环境配置
+# 使用内存 SQLite；测试之间互不污染，无需外部数据库服务。
+
+logger:
+  enable: false
+  pretty_backtrace: true
+  level: debug
+  format: compact
+
+server:
+  port: 5150
+  host: http://localhost
+  middlewares:
+    fallback:
+      enable: false
+    static:
+      enable: false
+
+database:
+  uri: 'sqlite::memory:'
+  enable_logging: false
+  min_connections: 1
+  max_connections: 1
+  connect_timeout: 500
+  idle_timeout: 500
+  auto_migrate: true
+  dangerously_recreate: true
+
+auth:
+  jwt:
+    secret: 'ZmJsb2ctdGVzdC1qd3Qtc2VjcmV0LTMyYnl0ZXMhISEhISE='
+    expiration: 3600
+    location:
+      from: Cookie
+      name: fblog_admin
+
+settings:
+  site:
+    title: 'fblog-test'
+    description: '测试站点'
+    base_url: 'http://localhost:5150'
+  content:
+    auto_export: false
+  admin:
+    password_hash: ''
+  cnblogs:
+    enabled: false
+    endpoint: ''
+    blog_id: ''
+    username: ''
+    token: ''
+
+workers:
+  mode: ForegroundBlocking

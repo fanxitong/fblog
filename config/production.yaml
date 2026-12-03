@@ -1,0 +1,65 @@
+# fblog 生产环境配置
+# 关键原则：任何密钥或地址都没有默认值。缺少环境变量时应用启动即失败，
+# 避免静默回退到开发密钥或 localhost。
+
+# 日志配置
+logger:
+  enable: true
+  # 生产环境关闭友好堆栈：避免源码路径进入日志，也减少开销。
+  pretty_backtrace: false
+  level: <%= get_env(name="LOG_LEVEL", default="info") %>
+  format: json
+
+# Web 服务器配置
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  # 云服务器必须监听 0.0.0.0，否则外部无法访问。
+  binding: <%= get_env(name="BINDING", default="0.0.0.0") %>
+  host: <%= get_env(name="HOST") %>
+  middlewares:
+    fallback:
+      enable: false
+    static:
+      enable: true
+      must_exist: true
+      folder:
+        uri: "/"
+        path: "public/build"
+      fallback: "public/build/index.html"
+
+# SQLite 数据库：生产环境用显式迁移，不在启动时自动改表。
+database:
+  uri: <%= get_env(name="DATABASE_URL") %>
+  enable_logging: false
+  min_connections: 1
+  max_connections: 1
+  connect_timeout: 500
+  idle_timeout: 500
+  auto_migrate: false
+
+auth:
+  jwt:
+    secret: '<%= get_env(name="JWT_SECRET") %>'
+    expiration: 604800
+    location:
+      from: Cookie
+      name: fblog_admin
+
+settings:
+  site:
+    title: <%= get_env(name="SITE_TITLE", default="fblog") %>
+    description: <%= get_env(name="SITE_DESCRIPTION", default="个人博客") %>
+    base_url: <%= get_env(name="HOST") %>
+  content:
+    auto_export: true
+  admin:
+    password_hash: '<%= get_env(name="ADMIN_PASSWORD_HASH") %>'
+  cnblogs:
+    enabled: <%= get_env(name="CNBLOGS_SYNC_ENABLED", default="false") %>
+    endpoint: '<%= get_env(name="CNBLOGS_ENDPOINT", default="") %>'
+    blog_id: '<%= get_env(name="CNBLOGS_BLOG_ID", default="") %>'
+    username: '<%= get_env(name="CNBLOGS_USERNAME", default="") %>'
+    token: '<%= get_env(name="CNBLOGS_TOKEN", default="") %>'
+
+workers:
+  mode: BackgroundAsync

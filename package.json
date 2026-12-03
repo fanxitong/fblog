@@ -1,0 +1,52 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "dev:server": "cargo loco start",
+    "build": "vp build",
+    "build:rust": "cargo build --release --bin fblog-cli",
+    "build:release": "node builder/build-release.js",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "check:all": "node builder/check-all.js",
+    "check:docs": "mdbook build docs",
+    "types:check": "vue-tsc --noEmit",
+    "fmt": "cargo fmt --all",
+    "fmt:check": "cargo fmt --all -- --check",
+    "clippy": "cargo clippy --all-targets -- -D warnings",
+    "test:rust": "cargo test",
+    "migrate": "cargo loco db migrate",
+    "prerender": "cargo loco task prerender",
+    "export": "cargo loco task export",
+    "import": "cargo loco task import",
+    "publish": "cargo loco task publish",
+    "hash-password": "cargo loco task hash_password",
+    "docker:build": "node builder/docker/build.js",
+    "docker:check": "node builder/docker/check.js",
+    "deploy:ubuntu": "node builder/docker/deploy.js"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@tailwindcss/vite": "^4.1.0",
+    "element-plus": "^2.11.0",
+    "markdown-it": "^14.1.0",
+    "tailwindcss": "^4.1.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.0",
+    "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.0",
+    "unplugin-auto-import": "^21.0.0",
+    "unplugin-vue-components": "^32.0.0",
+    "vite-plus": "^1.8.0",
+    "vue-tsc": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

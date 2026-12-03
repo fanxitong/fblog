@@ -1,0 +1,12 @@
+[book]
+title = "fblog 设计文档"
+authors = ["fblog"]
+language = "zh"
+src = "src"
+description = "基于 Loco 与 Vue 3 的个人博客设计说明"
+
+[build]
+build-dir = "book"
+
+[output.html]
+default-theme = "rust"

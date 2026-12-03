@@ -1,0 +1,33 @@
+# 本地配置与密钥
+docker-compose.override.yml
+**/config/local.yaml
+**/config/*.local.yaml
+.env
+.env.local
+
+# Rust 构建产物
+debug/
+target/
+
+# Cargo.lock 需要提交，保证可复现构建
+!Cargo.lock
+
+# rustfmt 备份文件与 Windows 调试符号
+**/*.rs.bk
+*.pdb
+
+# SQLite 数据库与运行期文件（contents/ 下的 md 是要提交的，不忽略）
+*.sqlite
+*.sqlite-*
+storage/app/*.sqlite
+storage/app/*.sqlite-*
+contents/*.md.tmp
+
+# 前端依赖与构建产物
+node_modules/
+.vite/
+public/build/
+public/hot
+
+# mdBook 构建产物
+docs/book/

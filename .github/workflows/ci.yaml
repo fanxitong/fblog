@@ -1,0 +1,120 @@
+name: CI
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+env:
+  RUST_TOOLCHAIN: stable
+  TOOLCHAIN_PROFILE: minimal
+
+jobs:
+  # Rust 代码格式检查
+  rustfmt:
+    name: 代码格式
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt
+      - name: 运行 cargo fmt
+        uses: actions-rs/cargo@v1
+        with:
+          command: fmt
+          args: --all -- --check
+
+  # Rust 静态检查
+  clippy:
+    name: Clippy 检查
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - name: 运行 cargo clippy
+        uses: actions-rs/cargo@v1
+        with:
+          command: clippy
+          # 本项目不需要 Postgres/Redis，因此不启用 --all-features。
+          args: --all-targets -- -D warnings -W clippy::pedantic -W clippy::nursery -W rust-2018-idioms
+
+  # 后端测试：使用内存 SQLite，无需外部服务
+  test:
+    name: 后端测试
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - name: 运行 cargo test
+        uses: actions-rs/cargo@v1
+        with:
+          command: test
+          args: --all
+
+  # 前端检查与构建
+  webui:
+    name: 前端检查
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      # setup-vp 统一配置 vp、Node、pnpm 与缓存，并默认执行 vp install。
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: '22'
+          cache: true
+      - name: 代码检查
+        run: vp check
+      - name: 类型检查
+        run: vp run types:check
+      - name: 构建前端
+        run: vp build
+
+  # Docker 镜像只做构建验证，不推送 registry。
+  docker:
+    name: 镜像构建
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: fblog:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # mdBook 设计文档构建
+  docs:
+    name: 文档构建
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - name: 安装 mdBook
+        run: cargo install mdbook --version 0.5.4 --locked
+      - name: 构建文档
+        run: mdbook build docs

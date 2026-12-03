@@ -1,0 +1,15 @@
+target
+node_modules
+Dockerfile
+.dockerignore
+.git
+.gitignore
+*.log
+.env*
+config/*.local.yaml
+public/build
+docs
+storage
+contents
+builder
+scripts

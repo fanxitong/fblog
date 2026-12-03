@@ -1,0 +1,15 @@
+[package]
+name = "migration"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "migration"
+path = "src/lib.rs"
+
+# Sea-ORM 迁移 crate；只依赖 SQLite 运行时，保持构建产物小。
+[dependencies]
+# 生成的迁移使用 loco_rs::schema 提供的建表辅助函数。
+loco-rs = { version = "1.4", default-features = false }
+sea-orm-migration = { version = "2.0", features = ["runtime-tokio-rustls", "sqlx-sqlite"] }

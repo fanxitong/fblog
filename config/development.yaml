@@ -1,0 +1,72 @@
+# fblog 开发环境配置
+# 所有密钥都通过 get_env 注入；带 default 的值仅用于本地开发。
+
+# 日志配置
+logger:
+  enable: true
+  # 开发环境打印友好堆栈，方便定位错误。
+  pretty_backtrace: true
+  level: <%= get_env(name="LOG_LEVEL", default="debug") %>
+  format: compact
+
+# Web 服务器配置
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  binding: <%= get_env(name="BINDING", default="localhost") %>
+  # 邮件与站点链接使用的主机名。
+  host: http://localhost
+  middlewares:
+    # 关闭 Loco 默认的欢迎页：否则它会遮蔽前端 index.html。
+    fallback:
+      enable: false
+    # 由 Loco 托管前端构建产物；开发期前端尚未构建时不报错。
+    static:
+      enable: true
+      must_exist: false
+      folder:
+        uri: "/"
+        path: "public/build"
+      fallback: "public/build/index.html"
+
+# SQLite 数据库：Loco 会自动设置 WAL、foreign_keys 等 PRAGMA。
+database:
+  uri: <%= get_env(name="DATABASE_URL", default="sqlite://storage/app/database.sqlite?mode=rwc") %>
+  enable_logging: false
+  min_connections: 1
+  max_connections: 1
+  connect_timeout: 500
+  idle_timeout: 500
+  auto_migrate: true
+
+# 认证：单管理员 JWT，签发到 HttpOnly Cookie。
+auth:
+  jwt:
+    secret: '<%= get_env(name="JWT_SECRET", default="ZmJsb2ctZGV2ZWxvcG1lbnQtand0LXNlY3JldC0zMmJ5dGVzIQ==") %>'
+    expiration: 86400
+    location:
+      from: Cookie
+      name: fblog_admin
+
+# 应用自定义设置：代码里用 ctx.config.settings::<T>() 一次性反序列化。
+settings:
+  site:
+    title: 'fblog'
+    description: '个人博客'
+    base_url: 'http://localhost:5150'
+  content:
+    # 发布成功后是否自动把文章导出为 contents/<slug>.md。
+    auto_export: false
+  admin:
+    # 用 `cargo loco task hash_password password:<明文>` 生成。
+    password_hash: '<%= get_env(name="ADMIN_PASSWORD_HASH", default="") %>'
+  cnblogs:
+    enabled: false
+    endpoint: '<%= get_env(name="CNBLOGS_ENDPOINT", default="") %>'
+    blog_id: '<%= get_env(name="CNBLOGS_BLOG_ID", default="") %>'
+    username: '<%= get_env(name="CNBLOGS_USERNAME", default="") %>'
+    # 博客园设置 → MetaWeblog 生成的专用令牌，不是登录密码。
+    token: '<%= get_env(name="CNBLOGS_TOKEN", default="") %>'
+
+# 后台任务运行模式
+workers:
+  mode: BackgroundAsync
